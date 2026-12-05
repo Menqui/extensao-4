@@ -6,161 +6,23 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/api/v1/questoes": {
-      "get": {
+    "/enem/questoes": {
+      "post": {
         "tags": [
           "Questões"
         ],
         "summary": "Listar e filtrar questões",
-        "operationId": "listar_questoes_api_v1_questoes_get",
-        "parameters": [
-          {
-            "name": "ano",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "integer"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Ano"
+        "operationId": "listar_questoes_enem_questoes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListaQuestoesEntrada"
+              }
             }
           },
-          {
-            "name": "area",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "minItems": 1,
-                  "maxItems": 80
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Area"
-            }
-          },
-          {
-            "name": "assunto",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "minItems": 1,
-                  "maxItems": 100
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Assunto"
-            }
-          },
-          {
-            "name": "aplicacao",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "minItems": 1,
-                  "maxItems": 80
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Aplicacao"
-            }
-          },
-          {
-            "name": "incluir_anuladas",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "default": false,
-              "title": "Incluir Anuladas"
-            }
-          },
-          {
-            "name": "ordem",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "enum": [
-                "ano_desc",
-                "ano_asc",
-                "aleatoria"
-              ],
-              "type": "string",
-              "default": "ano_desc",
-              "title": "Ordem"
-            }
-          },
-          {
-            "name": "semente",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Semente"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1,
-              "title": "Page"
-            }
-          },
-          {
-            "name": "page_size",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 50,
-              "minimum": 1,
-              "default": 10,
-              "title": "Page Size"
-            }
-          }
-        ],
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -195,13 +57,13 @@
         }
       }
     },
-    "/api/v1/questoes/{question_id}": {
+    "/enem/questoes/{question_id}": {
       "get": {
         "tags": [
           "Questões"
         ],
         "summary": "Consultar questão",
-        "operationId": "obter_questao_api_v1_questoes__question_id__get",
+        "operationId": "obter_questao_enem_questoes__question_id__get",
         "parameters": [
           {
             "name": "question_id",
@@ -258,13 +120,13 @@
         }
       }
     },
-    "/api/v1/questoes/{question_id}/responder": {
+    "/enem/questoes/{question_id}/responder": {
       "post": {
         "tags": [
           "Questões"
         ],
         "summary": "Conferir resposta",
-        "operationId": "responder_api_v1_questoes__question_id__responder_post",
+        "operationId": "responder_enem_questoes__question_id__responder_post",
         "parameters": [
           {
             "name": "question_id",
@@ -341,13 +203,13 @@
         }
       }
     },
-    "/api/v1/questoes/{question_id}/gabarito": {
+    "/enem/questoes/{question_id}/gabarito": {
       "get": {
         "tags": [
           "Questões"
         ],
         "summary": "Consultar gabarito",
-        "operationId": "gabarito_api_v1_questoes__question_id__gabarito_get",
+        "operationId": "gabarito_enem_questoes__question_id__gabarito_get",
         "parameters": [
           {
             "name": "question_id",
@@ -414,13 +276,13 @@
         }
       }
     },
-    "/api/v1/questoes/{question_id}/resolucao": {
+    "/enem/questoes/{question_id}/resolucao": {
       "get": {
         "tags": [
           "Questões"
         ],
         "summary": "Consultar resolução comentada",
-        "operationId": "resolucao_api_v1_questoes__question_id__resolucao_get",
+        "operationId": "resolucao_enem_questoes__question_id__resolucao_get",
         "parameters": [
           {
             "name": "question_id",
@@ -475,13 +337,13 @@
         }
       }
     },
-    "/api/v1/meta/filtros": {
+    "/enem/meta/filtros": {
       "get": {
         "tags": [
           "Metadados"
         ],
         "summary": "Listar filtros disponíveis",
-        "operationId": "filtros_api_v1_meta_filtros_get",
+        "operationId": "filtros_enem_meta_filtros_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -516,13 +378,13 @@
         }
       }
     },
-    "/api/v1/saude": {
+    "/enem/saude": {
       "get": {
         "tags": [
           "Saúde"
         ],
         "summary": "Verificar vida do processo",
-        "operationId": "saude_api_v1_saude_get",
+        "operationId": "saude_enem_saude_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -557,13 +419,13 @@
         }
       }
     },
-    "/api/v1/pronto": {
+    "/enem/pronto": {
       "get": {
         "tags": [
           "Saúde"
         ],
         "summary": "Verificar prontidão do serviço",
-        "operationId": "pronto_api_v1_pronto_get",
+        "operationId": "pronto_enem_pronto_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -647,6 +509,29 @@
         ],
         "title": "AreaResposta"
       },
+      "AssuntoFiltroResposta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "area_id": {
+            "type": "string",
+            "title": "Area Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "area_id"
+        ],
+        "title": "AssuntoFiltroResposta"
+      },
       "AssuntoResposta": {
         "properties": {
           "id": {
@@ -692,7 +577,7 @@
           },
           "assuntos": {
             "items": {
-              "$ref": "#/components/schemas/OpcaoFiltro"
+              "$ref": "#/components/schemas/AssuntoFiltroResposta"
             },
             "type": "array",
             "title": "Assuntos"
@@ -747,6 +632,80 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "ListaQuestoesEntrada": {
+        "properties": {
+          "ano": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Ano"
+          },
+          "area": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Area"
+          },
+          "assunto": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assunto"
+          },
+          "aplicacao": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aplicacao"
+          },
+          "incluir_anuladas": {
+            "type": "boolean",
+            "title": "Incluir Anuladas",
+            "default": false
+          },
+          "ordem": {
+            "type": "string",
+            "enum": [
+              "ano_desc",
+              "ano_asc",
+              "aleatoria"
+            ],
+            "title": "Ordem",
+            "default": "ano_desc"
+          },
+          "semente": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semente"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Page",
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Page Size",
+            "default": 10
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ListaQuestoesEntrada"
       },
       "ListaQuestoesResposta": {
         "properties": {

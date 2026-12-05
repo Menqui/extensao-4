@@ -18,7 +18,24 @@
         {"id": "estatistica", "nome": "Estatística"},
         {"id": "algebra-equacoes", "nome": "Álgebra, equações e sistemas"},
         {"id": "escalas-unidades", "nome": "Escalas, grandezas e unidades"},
-        {"id": "raciocinio-graficos", "nome": "Raciocínio lógico e interpretação de gráficos"}
+        {"id": "raciocinio-graficos", "nome": "Raciocínio lógico e interpretação de gráficos"},
+        {"id": "aritmetica-numeros-racionais", "nome": "Aritmética e números racionais"},
+        {"id": "algebra-expressoes", "nome": "Álgebra e expressões"},
+        {"id": "grandezas-medidas", "nome": "Grandezas e medidas"},
+        {"id": "graficos-tabelas", "nome": "Gráficos e tabelas"},
+        {"id": "funcao-quadratica", "nome": "Função quadrática"},
+        {"id": "funcao-exponencial", "nome": "Função exponencial"},
+        {"id": "potenciacao-notacao-cientifica", "nome": "Potenciação e notação científica"},
+        {"id": "matrizes", "nome": "Matrizes"},
+        {"id": "semelhanca-pitagoras", "nome": "Semelhança e teorema de Pitágoras"},
+        {"id": "sistemas-lineares", "nome": "Sistemas lineares"},
+        {"id": "escalas", "nome": "Escalas"},
+        {"id": "projecoes", "nome": "Projeções"},
+        {"id": "funcao-logaritmica", "nome": "Função logarítmica"},
+        {"id": "numeros-codificacao", "nome": "Números e sistemas de codificação"},
+        {"id": "aritmetica-operacoes", "nome": "Aritmética e operações"},
+        {"id": "localizacao-espacial", "nome": "Localização espacial"},
+        {"id": "algebra-inequacoes", "nome": "Álgebra e inequações"}
       ]
     }
   ]

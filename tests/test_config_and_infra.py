@@ -45,8 +45,8 @@ def test_json_log_formatter_emits_request_context() -> None:
 
     record = logging.LogRecord("api", logging.INFO, "api.py", 1, "request", (), None)
     record.request_id = "req-1"
-    record.path = "/api/v1/saude"
+    record.path = "/enem/saude"
     payload = json.loads(JsonFormatter().format(record))
     assert payload["level"] == "INFO"
     assert payload["request_id"] == "req-1"
-    assert payload["path"] == "/api/v1/saude"
+    assert payload["path"] == "/enem/saude"
