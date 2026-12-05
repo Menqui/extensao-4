@@ -65,8 +65,8 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             },
         )
         if request.method == "GET" and request.url.path in {
-            "/api/v1/questoes",
-            "/api/v1/meta/filtros",
+            "/enem/questoes",
+            "/enem/meta/filtros",
         }:
             streaming_response = cast(StreamingResponse, response)
             body_chunks: list[bytes] = []
@@ -143,9 +143,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.add_middleware(RequestContextMiddleware)
     register_error_handlers(app)
-    app.include_router(questoes.router, prefix="/api/v1")
-    app.include_router(meta.router, prefix="/api/v1")
-    app.include_router(saude.router, prefix="/api/v1")
+    app.include_router(questoes.router, prefix="/enem")
+    app.include_router(meta.router, prefix="/enem")
+    app.include_router(saude.router, prefix="/enem")
     app.mount("/static", StaticFiles(directory=config.media_dir, check_dir=False), name="static")
 
     def custom_openapi() -> dict[str, object]:

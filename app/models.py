@@ -54,7 +54,11 @@ class Questao(Base):
     __tablename__ = "questoes"
     __table_args__ = (
         UniqueConstraint("prova_id", "numero_original"),
-        CheckConstraint("gabarito IN ('A', 'B', 'C', 'D', 'E')", name="ck_gabarito_valido"),
+        CheckConstraint(
+            "status != 'publicada' OR anulada OR "
+            "(gabarito IS NOT NULL AND gabarito IN ('A', 'B', 'C', 'D', 'E'))",
+            name="ck_gabarito_valido",
+        ),
         CheckConstraint(
             "status IN ('rascunho', 'em_revisao', 'publicada')", name="ck_status_questao_valido"
         ),
@@ -70,7 +74,7 @@ class Questao(Base):
     alternativa_c: Mapped[str] = mapped_column(Text, nullable=False, default="")
     alternativa_d: Mapped[str] = mapped_column(Text, nullable=False, default="")
     alternativa_e: Mapped[str] = mapped_column(Text, nullable=False, default="")
-    gabarito: Mapped[str] = mapped_column(String(1), nullable=False)
+    gabarito: Mapped[str | None] = mapped_column(String(1))
     anulada: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     fonte_url: Mapped[str | None] = mapped_column(String(1000))
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="rascunho", index=True)

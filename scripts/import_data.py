@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, Protocol, cast
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import SQLAlchemyError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,8 +71,8 @@ class QuestaoEntrada(BaseModel):
     numero_original: int = Field(ge=1)
     enunciado: str = Field(min_length=1)
     alternativas: dict[str, str]
-    gabarito: str
-    assunto_principal: str
+    gabarito: str | None = None
+    assunto_principal: str | None = None
     assuntos_secundarios: list[str] = Field(default_factory=list)
     anulada: bool = False
     status: str = "rascunho"
@@ -84,8 +84,8 @@ class QuestaoEntrada(BaseModel):
 
     @field_validator("gabarito")
     @classmethod
-    def valid_answer_key(cls, value: str) -> str:
-        if value not in {"A", "B", "C", "D", "E"}:
+    def valid_answer_key(cls, value: str | None) -> str | None:
+        if value is not None and value not in {"A", "B", "C", "D", "E"}:
             raise ValueError("Gabarito deve ser uma alternativa de A a E.")
         return value
 
@@ -169,14 +169,22 @@ def validate_references(
     if item.aplicacao not in app_ids:
         raise ValueError(f"Aplicação desconhecida: {item.aplicacao}")
     valid_subjects = area_subjects[item.area]
-    if item.assunto_principal not in taxonomy_ids or item.assunto_principal not in valid_subjects:
+    if item.status == "publicada" and item.assunto_principal is None:
+        raise ValueError("Questões publicadas precisam de assunto principal.")
+    if item.status == "publicada" and not item.anulada and item.gabarito is None:
+        raise ValueError("Questões publicadas precisam de gabarito.")
+    if item.assunto_principal is not None and (
+        item.assunto_principal not in taxonomy_ids or item.assunto_principal not in valid_subjects
+    ):
         raise ValueError(
             f"Assunto principal inexistente ou incompatível com a área: {item.assunto_principal}"
         )
     if len(item.assuntos_secundarios) != len(set(item.assuntos_secundarios)):
         raise ValueError("Há assuntos secundários repetidos.")
-    if item.assunto_principal in item.assuntos_secundarios:
+    if item.assunto_principal is not None and item.assunto_principal in item.assuntos_secundarios:
         raise ValueError("O assunto principal não pode também ser secundário.")
+    if item.assuntos_secundarios and item.assunto_principal is None:
+        raise ValueError("Assuntos secundários exigem um assunto principal.")
     for subject in item.assuntos_secundarios:
         if subject not in taxonomy_ids or subject not in valid_subjects:
             raise ValueError(
@@ -231,13 +239,17 @@ def upsert_question(session: Any, item: QuestaoEntrada) -> bool:
     question.status = item.status
     question.exemplo = item.exemplo
     question.fonte_url = item.fonte_url
-    question.assuntos = [
-        QuestaoAssunto(assunto_id=item.assunto_principal, principal=True),
-        *[
-            QuestaoAssunto(assunto_id=subject_id, principal=False)
-            for subject_id in item.assuntos_secundarios
-        ],
-    ]
+    question.assuntos = (
+        [
+            QuestaoAssunto(assunto_id=item.assunto_principal, principal=True),
+            *[
+                QuestaoAssunto(assunto_id=subject_id, principal=False)
+                for subject_id in item.assuntos_secundarios
+            ],
+        ]
+        if item.assunto_principal is not None
+        else []
+    )
     question.midias = []
     media_root = ROOT / "data" / "imagens"
     for media in media_for_item(item):
@@ -256,7 +268,9 @@ def upsert_question(session: Any, item: QuestaoEntrada) -> bool:
 
 
 def import_file(
-    path: Path, dry_run: bool = False, settings: Settings | None = None
+    path: Path,
+    dry_run: bool = False,
+    settings: Settings | None = None,
 ) -> dict[str, int]:
     settings = settings or get_settings()
     factory = make_session_factory(settings.database_url)
@@ -308,7 +322,10 @@ def import_file(
 
 
 def import_path(
-    path: Path, dry_run: bool = False, settings: Settings | None = None
+    path: Path,
+    dry_run: bool = False,
+    settings: Settings | None = None,
+    replace_examples: bool = False,
 ) -> dict[str, int]:
     files = sorted(path.glob("*.json")) if path.is_dir() else [path]
     if not files:
@@ -316,13 +333,29 @@ def import_path(
     totals = {"inseridas": 0, "atualizadas": 0, "ignoradas": 0, "erros": 0}
     for source in files:
         try:
-            counts = import_file(source, dry_run=dry_run, settings=settings)
+            counts = import_file(
+                source,
+                dry_run=dry_run,
+                settings=settings,
+            )
         except (OSError, json.JSONDecodeError, ValueError) as error:
             logger.error("%s: %s", source.name, error)
             totals["erros"] += 1
             continue
         for key, value in counts.items():
             totals[key] += value
+    if replace_examples and not dry_run and totals["erros"] == 0:
+        settings = settings or get_settings()
+        factory = make_session_factory(settings.database_url)
+        with factory() as session:
+            session.execute(delete(Questao).where(Questao.exemplo.is_(True)))
+            orphaned_example_proofs = delete(Prova).where(
+                Prova.descricao.like("Questões fictícias de demonstração%"),
+                ~select(Questao.id).where(Questao.prova_id == Prova.id).exists(),
+            )
+            session.execute(orphaned_example_proofs)
+            logger.info("Questões fictícias e provas de exemplo sem questões removidas.")
+            session.commit()
     return totals
 
 
@@ -335,10 +368,15 @@ def main() -> int:
         help="Arquivo JSON a importar (padrão: dataset fictício de exemplo).",
     )
     parser.add_argument("--dry-run", action="store_true", help="Valida sem gravar no banco.")
+    parser.add_argument(
+        "--replace-examples",
+        action="store_true",
+        help="Após importar sem erros, remove questões marcadas como fictícias.",
+    )
     args = parser.parse_args()
     source = args.file if args.file.is_absolute() else ROOT / args.file
     try:
-        counts = import_path(source, dry_run=args.dry_run)
+        counts = import_path(source, dry_run=args.dry_run, replace_examples=args.replace_examples)
     except (OSError, json.JSONDecodeError, ValueError) as error:
         logger.error("Falha ao importar %s: %s", source, error)
         return 1

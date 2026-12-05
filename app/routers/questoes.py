@@ -1,12 +1,13 @@
-from typing import Annotated, Literal
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Path, Request
 from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.infra.rate_limit import enforce_response_limit
 from app.schemas import (
     GabaritoResposta,
+    ListaQuestoesEntrada,
     ListaQuestoesResposta,
     QuestaoResposta,
     ResponderEntrada,
@@ -26,30 +27,22 @@ def service(request: Request, session: Session) -> QuestaoService:
     )
 
 
-@router.get("", response_model=ListaQuestoesResposta, summary="Listar e filtrar questões")
+@router.post("", response_model=ListaQuestoesResposta, summary="Listar e filtrar questões")
 def listar_questoes(
+    entrada: ListaQuestoesEntrada,
     request: Request,
     session: Annotated[Session, Depends(get_session)],
-    ano: Annotated[list[int] | None, Query()] = None,
-    area: Annotated[list[str] | None, Query(min_length=1, max_length=80)] = None,
-    assunto: Annotated[list[str] | None, Query(min_length=1, max_length=100)] = None,
-    aplicacao: Annotated[list[str] | None, Query(min_length=1, max_length=80)] = None,
-    incluir_anuladas: bool = False,
-    ordem: Literal["ano_desc", "ano_asc", "aleatoria"] = "ano_desc",
-    semente: int | None = None,
-    page: Annotated[int, Query(ge=1)] = 1,
-    page_size: Annotated[int, Query(ge=1, le=50)] = 10,
 ) -> dict[str, object]:
     return service(request, session).list_questions(
-        anos=ano or [],
-        areas=area or [],
-        assuntos=assunto or [],
-        aplicacoes=aplicacao or [],
-        incluir_anuladas=incluir_anuladas,
-        ordem=ordem,
-        semente=semente,
-        page=page,
-        page_size=page_size,
+        anos=entrada.ano,
+        areas=entrada.area,
+        assuntos=entrada.assunto,
+        aplicacoes=entrada.aplicacao,
+        incluir_anuladas=entrada.incluir_anuladas,
+        ordem=entrada.ordem,
+        semente=entrada.semente,
+        page=entrada.page,
+        page_size=entrada.page_size,
     )
 
 

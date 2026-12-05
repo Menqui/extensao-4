@@ -5,12 +5,23 @@ from typing import Any
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-BASE_URL = os.environ.get("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
-API = BASE_URL + "/api/v1"
+BASE_URL = os.environ.get("API_BASE_URL", "http://127.0.0.1:8001").rstrip("/")
+API = BASE_URL + "/enem"
 
 
 def get_json(path: str) -> tuple[int, dict[str, Any], dict[str, str]]:
     with urlopen(API + path, timeout=5) as response:
+        return response.status, json.loads(response.read()), dict(response.headers.items())
+
+
+def post_json(path: str, payload: dict[str, Any]) -> tuple[int, dict[str, Any], dict[str, str]]:
+    request = Request(
+        API + path,
+        data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urlopen(request, timeout=5) as response:
         return response.status, json.loads(response.read()), dict(response.headers.items())
 
 
@@ -20,9 +31,12 @@ def main() -> int:
         assert status == 200 and health == {"status": "ok"}
         status, ready, _ = get_json("/pronto")
         assert status == 200 and ready.get("status") == "ok"
-        status, listing, headers = get_json("/questoes?page=1&page_size=5")
+        status, listing, headers = post_json(
+            "/questoes", {"page": 1, "page_size": 5}
+        )
         assert status == 200 and listing.get("itens")
-        assert "ETag" in headers and "X-Request-ID" in headers
+        header_names = {name.lower() for name in headers}
+        assert "etag" not in header_names and "x-request-id" in header_names
         item = listing["itens"][0]
         assert "gabarito" not in item
         question_id = item["id"]
@@ -42,7 +56,7 @@ def main() -> int:
         status, filters, _ = get_json("/meta/filtros")
         assert status == 200 and filters.get("anos")
         try:
-            get_json("/questoes?page_size=51")
+            post_json("/questoes", {"page_size": 51})
             raise AssertionError("page_size inválido deveria retornar 422.")
         except HTTPError as error:
             assert error.code == 422

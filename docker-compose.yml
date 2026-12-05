@@ -39,13 +39,14 @@ services:
       - "127.0.0.1:8001:8000"
     volumes:
       - ./data/imagens:/app/data/imagens:ro
+      - ./data/questoes:/app/data/questoes
     healthcheck:
       test:
         [
           "CMD",
           "python",
           "-c",
-          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/pronto', timeout=3)",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/enem/pronto', timeout=3)",
         ]
       interval: 10s
       timeout: 5s

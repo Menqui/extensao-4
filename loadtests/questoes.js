@@ -1,7 +1,7 @@
 import http from "k6/http";
 import { check, sleep } from "k6";
 
-const base = __ENV.API_BASE_URL || "http://localhost:8000/api/v1";
+const base = __ENV.API_BASE_URL || "http://localhost:8000/enem";
 
 export const options = {
   scenarios: {
@@ -18,9 +18,17 @@ export const options = {
 };
 
 export default function () {
-  const response = http.get(
-    `${base}/questoes?area=matematica&page=1&page_size=10`,
-    { tags: { endpoint: "listagem" } },
+  const response = http.post(
+    `${base}/questoes`,
+    JSON.stringify({
+      area: ["matematica"],
+      page: 1,
+      page_size: 10,
+    }),
+    {
+      headers: { "Content-Type": "application/json" },
+      tags: { endpoint: "listagem" },
+    },
   );
   check(response, {
     "listagem retorna 200": (res) => res.status === 200,

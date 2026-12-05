@@ -65,6 +65,18 @@ class QuestaoService:
         self.media_storage = media_storage or LocalMediaStorage(settings.static_base_url)
         self.repository = QuestaoRepository(session)
 
+    @staticmethod
+    def _required_answer_key(question: Questao) -> str:
+        if question.gabarito is None:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "codigo": "GABARITO_INDISPONIVEL",
+                    "mensagem": "Esta questão anulada não possui gabarito para consulta.",
+                },
+            )
+        return question.gabarito
+
     def list_questions(
         self,
         anos: list[int],
@@ -134,9 +146,10 @@ class QuestaoService:
         if question is None:
             self.get_question(question_id)
             raise AssertionError("Questão publicada deveria ter sido encontrada.")
+        answer_key = self._required_answer_key(question)
         return {
-            "correta": alternative == question.gabarito,
-            "gabarito": question.gabarito,
+            "correta": alternative == answer_key,
+            "gabarito": answer_key,
             "resolucao_disponivel": False,
         }
 
@@ -145,7 +158,7 @@ class QuestaoService:
         if question is None:
             self.get_question(question_id)
             raise AssertionError("Questão publicada deveria ter sido encontrada.")
-        return {"gabarito": question.gabarito}
+        return {"gabarito": self._required_answer_key(question)}
 
     def available_filters(self) -> dict[str, object]:
         version = self.repository.dataset_version(self.settings.dataset_version)
