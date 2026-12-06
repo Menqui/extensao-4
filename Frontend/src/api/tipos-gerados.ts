@@ -4,135 +4,32 @@
  */
 
 export interface paths {
-    "/api/v1/meta/filtros": {
+    "/enem/questoes": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: never;
-        };
-        /** Consultar opções de filtros disponíveis. */
-        get: operations["obterFiltros"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/questoes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Listar questões sem gabarito.
-         * @description E entre tipos de filtro; OU entre valores do mesmo filtro. Valores repetidos são serializados repetindo o parâmetro.
-         */
-        get: operations["listarQuestoes"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/questoes/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Identificador da questão. */
-                id: number;
-            };
-            cookie?: never;
-        };
-        /** Consultar uma questão sem gabarito. */
-        get: operations["obterQuestao"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/questoes/{id}/responder": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Identificador da questão. */
-                id: number;
-            };
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** Conferir uma resposta sem registrar histórico do usuário. */
-        post: operations["responderQuestao"];
+        /** Listar e filtrar questões */
+        post: operations["listar_questoes_enem_questoes_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/questoes/{id}/gabarito": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Identificador da questão. */
-                id: number;
-            };
-            cookie?: never;
-        };
-        /** Consultar o gabarito. */
-        get: operations["obterGabarito"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/questoes/{id}/resolucao": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Identificador da questão. */
-                id: number;
-            };
-            cookie?: never;
-        };
-        /**
-         * Consultar resolução comentada (pós-MVP).
-         * @description No MVP pode retornar 404 RESOLUCAO_INDISPONIVEL.
-         */
-        get: operations["obterResolucao"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/saude": {
+    "/enem/questoes/{question_id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Verificar se o processo está vivo. */
-        get: operations["consultarSaude"];
+        /** Consultar questão */
+        get: operations["obter_questao_enem_questoes__question_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -141,15 +38,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/pronto": {
+    "/enem/questoes/{question_id}/responder": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Verificar a disponibilidade do banco. */
-        get: operations["consultarProntidao"];
+        get?: never;
+        put?: never;
+        /** Conferir resposta */
+        post: operations["responder_enem_questoes__question_id__responder_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enem/questoes/{question_id}/gabarito": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consultar gabarito */
+        get: operations["gabarito_enem_questoes__question_id__gabarito_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enem/questoes/{question_id}/resolucao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consultar resolução comentada */
+        get: operations["resolucao_enem_questoes__question_id__resolucao_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enem/meta/filtros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar filtros disponíveis */
+        get: operations["filtros_enem_meta_filtros_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enem/saude": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verificar vida do processo */
+        get: operations["saude_enem_saude_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enem/pronto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verificar prontidão do serviço */
+        get: operations["pronto_enem_pronto_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -162,162 +144,244 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        OpcaoFiltro: {
+        /** AplicacaoResposta */
+        AplicacaoResposta: {
+            /** Id */
             id: string;
+            /** Nome */
             nome: string;
         };
-        AssuntoFiltro: {
+        /** AreaResposta */
+        AreaResposta: {
+            /** Id */
             id: string;
+            /** Nome */
             nome: string;
+        };
+        /** AssuntoFiltroResposta */
+        AssuntoFiltroResposta: {
+            /** Id */
+            id: string;
+            /** Nome */
+            nome: string;
+            /** Area Id */
             area_id: string;
         };
-        FiltrosDisponiveis: {
-            dataset_version: string;
-            anos: number[];
-            areas: components["schemas"]["OpcaoFiltro"][];
-            assuntos: components["schemas"]["AssuntoFiltro"][];
-            aplicacoes: components["schemas"]["OpcaoFiltro"][];
-        };
-        AssuntoQuestao: {
+        /** AssuntoResposta */
+        AssuntoResposta: {
+            /** Id */
             id: string;
+            /** Nome */
             nome: string;
+            /** Principal */
             principal: boolean;
         };
-        MidiaQuestao: {
-            /** @enum {string} */
-            posicao: "enunciado" | "alternativa_a" | "alternativa_b" | "alternativa_c" | "alternativa_d" | "alternativa_e";
+        /** FiltrosResposta */
+        FiltrosResposta: {
+            /** Dataset Version */
+            dataset_version: string;
+            /** Anos */
+            anos: number[];
+            /** Areas */
+            areas: components["schemas"]["OpcaoFiltro"][];
+            /** Assuntos */
+            assuntos: components["schemas"]["AssuntoFiltroResposta"][];
+            /** Aplicacoes */
+            aplicacoes: components["schemas"]["OpcaoFiltro"][];
+        };
+        /** GabaritoResposta */
+        GabaritoResposta: {
             /**
-             * Format: uri
-             * @description URL absoluta da mídia.
+             * Gabarito
+             * @enum {string}
              */
+            gabarito: "A" | "B" | "C" | "D" | "E";
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** ListaQuestoesEntrada */
+        ListaQuestoesEntrada: {
+            /** Ano */
+            ano?: number[];
+            /** Area */
+            area?: string[];
+            /** Assunto */
+            assunto?: string[];
+            /** Aplicacao */
+            aplicacao?: string[];
+            /**
+             * Incluir Anuladas
+             * @default false
+             */
+            incluir_anuladas: boolean;
+            /**
+             * Ordem
+             * @default ano_desc
+             * @enum {string}
+             */
+            ordem: "ano_desc" | "ano_asc" | "aleatoria";
+            /** Semente */
+            semente?: number | null;
+            /**
+             * Page
+             * @default 1
+             */
+            page: number;
+            /**
+             * Page Size
+             * @default 10
+             */
+            page_size: number;
+        };
+        /** ListaQuestoesResposta */
+        ListaQuestoesResposta: {
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total Paginas */
+            total_paginas: number;
+            /** Itens */
+            itens: components["schemas"]["QuestaoResposta"][];
+        };
+        /** MidiaResposta */
+        MidiaResposta: {
+            /** Posicao */
+            posicao: string;
+            /** Url */
             url: string;
+            /** Alt */
             alt: string;
+            /** Largura */
             largura: number;
+            /** Altura */
             altura: number;
         };
-        /** @enum {string} */
-        Alternativa: "A" | "B" | "C" | "D" | "E";
-        Alternativas: {
-            /** @description Markdown com LaTeX; pode estar vazio quando a alternativa for uma imagem. */
-            A: string;
-            /** @description Markdown com LaTeX; pode estar vazio quando a alternativa for uma imagem. */
-            B: string;
-            /** @description Markdown com LaTeX; pode estar vazio quando a alternativa for uma imagem. */
-            C: string;
-            /** @description Markdown com LaTeX; pode estar vazio quando a alternativa for uma imagem. */
-            D: string;
-            /** @description Markdown com LaTeX; pode estar vazio quando a alternativa for uma imagem. */
-            E: string;
+        /** OpcaoFiltro */
+        OpcaoFiltro: {
+            /** Id */
+            id: string;
+            /** Nome */
+            nome: string;
+            /** Area Id */
+            area_id?: string | null;
         };
-        /** @description Questão sem gabarito. Tipos e obrigatoriedade deduzidos do contrato humano; confirmar com o backend. */
-        Questao: {
-            id: number;
-            ano: number;
-            aplicacao: components["schemas"]["OpcaoFiltro"];
-            prova: string;
-            numero_original: number;
-            area: components["schemas"]["OpcaoFiltro"];
-            assuntos: components["schemas"]["AssuntoQuestao"][];
-            /** @description Markdown com LaTeX delimitado por $...$ ou $$...$$. */
-            enunciado: string;
-            midias: components["schemas"]["MidiaQuestao"][];
-            alternativas: components["schemas"]["Alternativas"];
+        /** ProntoResposta */
+        ProntoResposta: {
             /**
-             * Format: uri
-             * @description Link da fonte quando disponível; opcional neste rascunho, conforme o PRD. Confirmar na especificação definitiva.
+             * Status
+             * @constant
              */
-            fonte_url?: string;
-        };
-        ListaQuestoes: {
-            total: number;
-            page: number;
-            page_size: number;
-            total_paginas: number;
-            itens: components["schemas"]["Questao"][];
-        };
-        PedidoResposta: {
-            alternativa: components["schemas"]["Alternativa"];
-        };
-        ResultadoResposta: {
-            correta: boolean;
-            gabarito: components["schemas"]["Alternativa"];
-            resolucao_disponivel: boolean;
-        };
-        Gabarito: {
-            gabarito: components["schemas"]["Alternativa"];
-        };
-        Resolucao: {
-            texto_md: string;
-            origem: string;
-            selo: string;
-        };
-        ErroApi: {
-            erro: {
-                codigo: string;
-                mensagem: string;
-                /** @description Conteúdo não especificado no contrato humano; exemplo fornecido: null. */
-                detalhes: unknown;
-            };
-        };
-        Saude: {
-            /** @enum {string} */
             status: "ok";
-        };
-        Prontidao: {
-            /** @enum {string} */
-            status: "ok";
+            /** Dataset Version */
             dataset_version: string;
         };
+        /** QuestaoResposta */
+        QuestaoResposta: {
+            /** Id */
+            id: number;
+            /** Ano */
+            ano: number;
+            aplicacao: components["schemas"]["AplicacaoResposta"];
+            /** Prova */
+            prova: string;
+            /** Numero Original */
+            numero_original: number;
+            area: components["schemas"]["AreaResposta"];
+            /** Assuntos */
+            assuntos: components["schemas"]["AssuntoResposta"][];
+            /** Enunciado */
+            enunciado: string;
+            /** Midias */
+            midias: components["schemas"]["MidiaResposta"][];
+            /** Alternativas */
+            alternativas: {
+                [key: string]: string;
+            };
+            /** Fonte Url */
+            fonte_url: string | null;
+        };
+        /** ResponderEntrada */
+        ResponderEntrada: {
+            /**
+             * Alternativa
+             * @enum {string}
+             */
+            alternativa: "A" | "B" | "C" | "D" | "E";
+        };
+        /** ResponderResposta */
+        ResponderResposta: {
+            /** Correta */
+            correta: boolean;
+            /**
+             * Gabarito
+             * @enum {string}
+             */
+            gabarito: "A" | "B" | "C" | "D" | "E";
+            /**
+             * Resolucao Disponivel
+             * @default false
+             */
+            resolucao_disponivel: boolean;
+        };
+        /** SaudeResposta */
+        SaudeResposta: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "ok";
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
+        /** ErroDetalhe */
+        ErroDetalhe: {
+            /** Codigo */
+            codigo: string;
+            /** Mensagem */
+            mensagem: string;
+            /**
+             * Detalhes
+             * @default null
+             */
+            detalhes: unknown | null;
+        };
+        /** ErroResposta */
+        ErroResposta: {
+            erro: components["schemas"]["ErroDetalhe"];
+            $defs: {
+                /** ErroDetalhe */
+                ErroDetalhe: {
+                    /** Codigo */
+                    codigo: string;
+                    /** Mensagem */
+                    mensagem: string;
+                    /**
+                     * Detalhes
+                     * @default null
+                     */
+                    detalhes: unknown | null;
+                };
+            };
+        };
     };
-    responses: {
-        /** @description Questão não encontrada ou resolução indisponível. */
-        Erro404: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["ErroApi"];
-            };
-        };
-        /** @description Parâmetro inválido. */
-        Erro422: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["ErroApi"];
-            };
-        };
-        /** @description Limite de requisições excedido. */
-        Erro429: {
-            headers: {
-                /** @description Tempo de espera em segundos ou data HTTP. */
-                "Retry-After"?: string;
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["ErroApi"];
-            };
-        };
-        /** @description Erro interno. */
-        Erro500: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["ErroApi"];
-            };
-        };
-        /** @description Serviço indisponível. */
-        Erro503: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["ErroApi"];
-            };
-        };
-    };
+    responses: never;
     parameters: never;
     requestBodies: never;
     headers: never;
@@ -325,192 +389,267 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    obterFiltros: {
+    listar_questoes_enem_questoes_post: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListaQuestoesEntrada"];
+            };
+        };
         responses: {
-            /** @description Operação concluída. */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FiltrosDisponiveis"];
+                    "application/json": components["schemas"]["ListaQuestoesResposta"];
                 };
             };
-            404: components["responses"]["Erro404"];
-            422: components["responses"]["Erro422"];
-            429: components["responses"]["Erro429"];
-            500: components["responses"]["Erro500"];
-            503: components["responses"]["Erro503"];
-        };
-    };
-    listarQuestoes: {
-        parameters: {
-            query?: {
-                /** @description Anos; repetir o parâmetro para selecionar vários valores. */
-                ano?: number[];
-                /** @description IDs das áreas; parâmetro repetível. */
-                area?: string[];
-                /** @description Assunto principal ou secundário; parâmetro repetível. */
-                assunto?: string[];
-                /** @description IDs das aplicações; parâmetro repetível. */
-                aplicacao?: string[];
-                /** @description Incluir questões anuladas. Sua representação e comportamento de resposta continuam pendentes no contrato humano. */
-                incluir_anuladas?: boolean;
-                /** @description Ordenação da lista. */
-                ordem?: "ano_desc" | "ano_asc" | "aleatoria";
-                /** @description Semente usada com ordem aleatória para manter a paginação estável. */
-                semente?: number;
-                /** @description Página solicitada. */
-                page?: number;
-                /** @description Quantidade de questões por página. */
-                page_size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Operação concluída. */
-            200: {
+            /** @description Erro padronizado da API. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ListaQuestoes"];
+                    "application/json": components["schemas"]["ErroResposta"];
                 };
             };
-            404: components["responses"]["Erro404"];
-            422: components["responses"]["Erro422"];
-            429: components["responses"]["Erro429"];
-            500: components["responses"]["Erro500"];
-            503: components["responses"]["Erro503"];
+            /** @description Erro padronizado da API. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
         };
     };
-    obterQuestao: {
+    obter_questao_enem_questoes__question_id__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Identificador da questão. */
-                id: number;
+                question_id: number;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Operação concluída. */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Questao"];
+                    "application/json": components["schemas"]["QuestaoResposta"];
                 };
             };
-            404: components["responses"]["Erro404"];
-            422: components["responses"]["Erro422"];
-            429: components["responses"]["Erro429"];
-            500: components["responses"]["Erro500"];
-            503: components["responses"]["Erro503"];
+            /** @description Erro padronizado da API. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
         };
     };
-    responderQuestao: {
+    responder_enem_questoes__question_id__responder_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Identificador da questão. */
-                id: number;
+                question_id: number;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PedidoResposta"];
+                "application/json": components["schemas"]["ResponderEntrada"];
             };
         };
         responses: {
-            /** @description Operação concluída. */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ResultadoResposta"];
+                    "application/json": components["schemas"]["ResponderResposta"];
                 };
             };
-            404: components["responses"]["Erro404"];
-            422: components["responses"]["Erro422"];
-            429: components["responses"]["Erro429"];
-            500: components["responses"]["Erro500"];
-            503: components["responses"]["Erro503"];
+            /** @description Erro padronizado da API. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
         };
     };
-    obterGabarito: {
+    gabarito_enem_questoes__question_id__gabarito_get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Identificador da questão. */
-                id: number;
+                question_id: number;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Operação concluída. */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Gabarito"];
+                    "application/json": components["schemas"]["GabaritoResposta"];
                 };
             };
-            404: components["responses"]["Erro404"];
-            422: components["responses"]["Erro422"];
-            429: components["responses"]["Erro429"];
-            500: components["responses"]["Erro500"];
-            503: components["responses"]["Erro503"];
+            /** @description Erro padronizado da API. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
         };
     };
-    obterResolucao: {
+    resolucao_enem_questoes__question_id__resolucao_get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description Identificador da questão. */
-                id: number;
+                question_id: number;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Operação concluída. */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Resolucao"];
+                    "application/json": unknown;
                 };
             };
-            404: components["responses"]["Erro404"];
-            422: components["responses"]["Erro422"];
-            429: components["responses"]["Erro429"];
-            500: components["responses"]["Erro500"];
-            503: components["responses"]["Erro503"];
+            /** @description Erro padronizado da API. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
         };
     };
-    consultarSaude: {
+    filtros_enem_meta_filtros_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -519,19 +658,36 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Operação concluída. */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Saude"];
+                    "application/json": components["schemas"]["FiltrosResposta"];
                 };
             };
-            500: components["responses"]["Erro500"];
+            /** @description Erro padronizado da API. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
         };
     };
-    consultarProntidao: {
+    saude_enem_saude_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -540,17 +696,80 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Operação concluída. */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Prontidao"];
+                    "application/json": components["schemas"]["SaudeResposta"];
                 };
             };
-            500: components["responses"]["Erro500"];
-            503: components["responses"]["Erro503"];
+            /** @description Erro padronizado da API. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+        };
+    };
+    pronto_enem_pronto_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProntoResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Erro padronizado da API. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
         };
     };
 }

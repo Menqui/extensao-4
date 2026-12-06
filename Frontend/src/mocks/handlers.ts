@@ -20,31 +20,51 @@ export const handlers = [
     return HttpResponse.json(filtrosMock);
   }),
 
-  http.get(`${base}/questoes`, ({ request }) => {
-    const erro = simularErroMock("questoes");
+  http.post(`${base}/questoes`, async ({ request }) => {
+  const erro = simularErroMock("questoes");
 
-    if (erro) {
-      return erro;
-    }
+  if (erro) {
+    return erro;
+  }
 
-    const url = new URL(request.url);
-    const resultado = processarQuestoesMock(url.searchParams);
+  const filtros = await request.json().catch(() => null);
 
-    if (!resultado.ok) {
-      return HttpResponse.json(
-        {
-          erro: {
-            codigo: "PARAMETRO_INVALIDO",
-            mensagem: resultado.mensagem,
-            detalhes: null,
-          },
+  if (
+    !filtros ||
+    typeof filtros !== "object" ||
+    Array.isArray(filtros)
+  ) {
+    return HttpResponse.json(
+      {
+        erro: {
+          codigo: "PARAMETRO_INVALIDO",
+          mensagem: "O corpo da requisição deve ser um objeto JSON.",
+          detalhes: null,
         },
-        { status: 422 },
-      );
-    }
+      },
+      { status: 422 },
+    );
+  }
 
-    return HttpResponse.json(resultado.dados);
-  }),
+  const resultado = processarQuestoesMock(
+    filtros as Record<string, unknown>,
+  );
+
+  if (!resultado.ok) {
+    return HttpResponse.json(
+      {
+        erro: {
+          codigo: "PARAMETRO_INVALIDO",
+          mensagem: resultado.mensagem,
+          detalhes: null,
+        },
+      },
+      { status: 422 },
+    );
+  }
+
+  return HttpResponse.json(resultado.dados);
+}),
 
   ...handlersRespostas,
 ];

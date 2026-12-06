@@ -57,8 +57,26 @@ function embaralhar(
 }
 
 export function processarQuestoesMock(
-  busca: URLSearchParams,
+  filtros: Record<string, unknown>,
 ): ResultadoProcessamento {
+  const busca = new URLSearchParams();
+
+  for (const [nome, valor] of Object.entries(filtros)) {
+    if (valor === undefined || valor === null) {
+      continue;
+    }
+
+    if (Array.isArray(valor)) {
+      for (const item of valor) {
+        if (item !== undefined && item !== null) {
+          busca.append(nome, String(item));
+        }
+      }
+    } else {
+      busca.set(nome, String(valor));
+    }
+  }
+
   const anos = busca
     .getAll("ano")
     .map((valor) => lerInteiro(valor));

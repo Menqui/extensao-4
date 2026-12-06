@@ -1,428 +1,471 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Explorador ENEM — especificação provisória para o frontend",
-    "version": "0.1.0-provisorio",
-    "description": "Rascunho derivado de CONTRATO_API.md, preparado antes do backend para geração de tipos e desenvolvimento com MSW. NÃO é a especificação definitiva gerada pelo backend. Nenhum endpoint funcional novo foi adicionado. Confirmar os tipos, a obrigatoriedade dos campos e as respostas com a equipe do backend antes da integração."
+    "title": "Explorador de Questões do ENEM",
+    "description": "API de consulta e conferência de questões do ENEM.",
+    "version": "1.0.0"
   },
-  "servers": [
-    {
-      "url": "/",
-      "description": "Mesma origem no desenvolvimento com MSW; os caminhos já incluem /api/v1."
-    }
-  ],
-  "security": [],
   "paths": {
-    "/api/v1/meta/filtros": {
-      "get": {
-        "operationId": "obterFiltros",
-        "summary": "Consultar opções de filtros disponíveis.",
+    "/enem/questoes": {
+      "post": {
+        "tags": [
+          "Questões"
+        ],
+        "summary": "Listar e filtrar questões",
+        "operationId": "listar_questoes_enem_questoes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListaQuestoesEntrada"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
-            "description": "Operação concluída.",
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FiltrosDisponiveis"
+                  "$ref": "#/components/schemas/ListaQuestoesResposta"
                 }
               }
             }
           },
-          "404": {
-            "$ref": "#/components/responses/Erro404"
-          },
           "422": {
-            "$ref": "#/components/responses/Erro422"
-          },
-          "429": {
-            "$ref": "#/components/responses/Erro429"
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
           },
           "500": {
-            "$ref": "#/components/responses/Erro500"
-          },
-          "503": {
-            "$ref": "#/components/responses/Erro503"
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/api/v1/questoes": {
+    "/enem/questoes/{question_id}": {
       "get": {
-        "operationId": "listarQuestoes",
-        "summary": "Listar questões sem gabarito.",
-        "description": "E entre tipos de filtro; OU entre valores do mesmo filtro. Valores repetidos são serializados repetindo o parâmetro.",
+        "tags": [
+          "Questões"
+        ],
+        "summary": "Consultar questão",
+        "operationId": "obter_questao_enem_questoes__question_id__get",
         "parameters": [
           {
-            "name": "ano",
-            "in": "query",
-            "required": false,
-            "description": "Anos; repetir o parâmetro para selecionar vários valores.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "integer"
-              }
-            },
-            "style": "form",
-            "explode": true
-          },
-          {
-            "name": "area",
-            "in": "query",
-            "required": false,
-            "description": "IDs das áreas; parâmetro repetível.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "style": "form",
-            "explode": true
-          },
-          {
-            "name": "assunto",
-            "in": "query",
-            "required": false,
-            "description": "Assunto principal ou secundário; parâmetro repetível.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "style": "form",
-            "explode": true
-          },
-          {
-            "name": "aplicacao",
-            "in": "query",
-            "required": false,
-            "description": "IDs das aplicações; parâmetro repetível.",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "style": "form",
-            "explode": true
-          },
-          {
-            "name": "incluir_anuladas",
-            "in": "query",
-            "required": false,
-            "description": "Incluir questões anuladas. Sua representação e comportamento de resposta continuam pendentes no contrato humano.",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          },
-          {
-            "name": "ordem",
-            "in": "query",
-            "required": false,
-            "description": "Ordenação da lista.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "ano_desc",
-                "ano_asc",
-                "aleatoria"
-              ],
-              "default": "ano_desc"
-            }
-          },
-          {
-            "name": "semente",
-            "in": "query",
-            "required": false,
-            "description": "Semente usada com ordem aleatória para manter a paginação estável.",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Página solicitada.",
+            "name": "question_id",
+            "in": "path",
+            "required": true,
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "default": 1
-            }
-          },
-          {
-            "name": "page_size",
-            "in": "query",
-            "required": false,
-            "description": "Quantidade de questões por página.",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 50,
-              "default": 10
+              "title": "Question Id"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Operação concluída.",
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ListaQuestoes"
+                  "$ref": "#/components/schemas/QuestaoResposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
                 }
               }
             }
           },
           "404": {
-            "$ref": "#/components/responses/Erro404"
-          },
-          "422": {
-            "$ref": "#/components/responses/Erro422"
-          },
-          "429": {
-            "$ref": "#/components/responses/Erro429"
-          },
-          "500": {
-            "$ref": "#/components/responses/Erro500"
-          },
-          "503": {
-            "$ref": "#/components/responses/Erro503"
-          }
-        }
-      }
-    },
-    "/api/v1/questoes/{id}": {
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "integer"
-          },
-          "description": "Identificador da questão."
-        }
-      ],
-      "get": {
-        "operationId": "obterQuestao",
-        "summary": "Consultar uma questão sem gabarito.",
-        "responses": {
-          "200": {
-            "description": "Operação concluída.",
+            "description": "Erro padronizado da API.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Questao"
+                  "$ref": "#/components/schemas/ErroResposta"
                 }
               }
             }
-          },
-          "404": {
-            "$ref": "#/components/responses/Erro404"
-          },
-          "422": {
-            "$ref": "#/components/responses/Erro422"
-          },
-          "429": {
-            "$ref": "#/components/responses/Erro429"
-          },
-          "500": {
-            "$ref": "#/components/responses/Erro500"
-          },
-          "503": {
-            "$ref": "#/components/responses/Erro503"
           }
         }
       }
     },
-    "/api/v1/questoes/{id}/responder": {
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "integer"
-          },
-          "description": "Identificador da questão."
-        }
-      ],
+    "/enem/questoes/{question_id}/responder": {
       "post": {
-        "operationId": "responderQuestao",
-        "summary": "Conferir uma resposta sem registrar histórico do usuário.",
+        "tags": [
+          "Questões"
+        ],
+        "summary": "Conferir resposta",
+        "operationId": "responder_enem_questoes__question_id__responder_post",
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Question Id"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PedidoResposta"
+                "$ref": "#/components/schemas/ResponderEntrada"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Operação concluída.",
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResultadoResposta"
+                  "$ref": "#/components/schemas/ResponderResposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
                 }
               }
             }
           },
           "404": {
-            "$ref": "#/components/responses/Erro404"
-          },
-          "422": {
-            "$ref": "#/components/responses/Erro422"
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
           },
           "429": {
-            "$ref": "#/components/responses/Erro429"
-          },
-          "500": {
-            "$ref": "#/components/responses/Erro500"
-          },
-          "503": {
-            "$ref": "#/components/responses/Erro503"
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/api/v1/questoes/{id}/gabarito": {
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "integer"
-          },
-          "description": "Identificador da questão."
-        }
-      ],
+    "/enem/questoes/{question_id}/gabarito": {
       "get": {
-        "operationId": "obterGabarito",
-        "summary": "Consultar o gabarito.",
+        "tags": [
+          "Questões"
+        ],
+        "summary": "Consultar gabarito",
+        "operationId": "gabarito_enem_questoes__question_id__gabarito_get",
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Question Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Operação concluída.",
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Gabarito"
+                  "$ref": "#/components/schemas/GabaritoResposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
                 }
               }
             }
           },
           "404": {
-            "$ref": "#/components/responses/Erro404"
-          },
-          "422": {
-            "$ref": "#/components/responses/Erro422"
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
           },
           "429": {
-            "$ref": "#/components/responses/Erro429"
-          },
-          "500": {
-            "$ref": "#/components/responses/Erro500"
-          },
-          "503": {
-            "$ref": "#/components/responses/Erro503"
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/api/v1/questoes/{id}/resolucao": {
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "integer"
-          },
-          "description": "Identificador da questão."
-        }
-      ],
+    "/enem/questoes/{question_id}/resolucao": {
       "get": {
-        "operationId": "obterResolucao",
-        "summary": "Consultar resolução comentada (pós-MVP).",
-        "description": "No MVP pode retornar 404 RESOLUCAO_INDISPONIVEL.",
+        "tags": [
+          "Questões"
+        ],
+        "summary": "Consultar resolução comentada",
+        "operationId": "resolucao_enem_questoes__question_id__resolucao_get",
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Question Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Operação concluída.",
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Erro padronizado da API.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Resolucao"
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
                 }
               }
             }
           },
           "404": {
-            "$ref": "#/components/responses/Erro404"
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/enem/meta/filtros": {
+      "get": {
+        "tags": [
+          "Metadados"
+        ],
+        "summary": "Listar filtros disponíveis",
+        "operationId": "filtros_enem_meta_filtros_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FiltrosResposta"
+                }
+              }
+            }
           },
           "422": {
-            "$ref": "#/components/responses/Erro422"
-          },
-          "429": {
-            "$ref": "#/components/responses/Erro429"
-          },
-          "500": {
-            "$ref": "#/components/responses/Erro500"
-          },
-          "503": {
-            "$ref": "#/components/responses/Erro503"
-          }
-        }
-      }
-    },
-    "/api/v1/saude": {
-      "get": {
-        "operationId": "consultarSaude",
-        "summary": "Verificar se o processo está vivo.",
-        "responses": {
-          "200": {
-            "description": "Operação concluída.",
+            "description": "Erro padronizado da API.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Saude"
+                  "$ref": "#/components/schemas/ErroResposta"
                 }
               }
             }
           },
           "500": {
-            "$ref": "#/components/responses/Erro500"
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/api/v1/pronto": {
+    "/enem/saude": {
       "get": {
-        "operationId": "consultarProntidao",
-        "summary": "Verificar a disponibilidade do banco.",
+        "tags": [
+          "Saúde"
+        ],
+        "summary": "Verificar vida do processo",
+        "operationId": "saude_enem_saude_get",
         "responses": {
           "200": {
-            "description": "Operação concluída.",
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Prontidao"
+                  "$ref": "#/components/schemas/SaudeResposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
                 }
               }
             }
           },
           "500": {
-            "$ref": "#/components/responses/Erro500"
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/enem/pronto": {
+      "get": {
+        "tags": [
+          "Saúde"
+        ],
+        "summary": "Verificar prontidão do serviço",
+        "operationId": "pronto_enem_pronto_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProntoResposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
           },
           "503": {
-            "$ref": "#/components/responses/Erro503"
+            "description": "Erro padronizado da API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
           }
         }
       }
@@ -430,41 +473,123 @@
   },
   "components": {
     "schemas": {
-      "OpcaoFiltro": {
+      "AplicacaoResposta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          }
+        },
         "type": "object",
         "required": [
           "id",
           "nome"
         ],
+        "title": "AplicacaoResposta"
+      },
+      "AreaResposta": {
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "title": "Id"
           },
           "nome": {
-            "type": "string"
+            "type": "string",
+            "title": "Nome"
           }
-        }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome"
+        ],
+        "title": "AreaResposta"
       },
-      "AssuntoFiltro": {
+      "AssuntoFiltroResposta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "area_id": {
+            "type": "string",
+            "title": "Area Id"
+          }
+        },
         "type": "object",
         "required": [
           "id",
           "nome",
           "area_id"
         ],
+        "title": "AssuntoFiltroResposta"
+      },
+      "AssuntoResposta": {
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "title": "Id"
           },
           "nome": {
-            "type": "string"
+            "type": "string",
+            "title": "Nome"
           },
-          "area_id": {
-            "type": "string"
+          "principal": {
+            "type": "boolean",
+            "title": "Principal"
           }
-        }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "principal"
+        ],
+        "title": "AssuntoResposta"
       },
-      "FiltrosDisponiveis": {
+      "FiltrosResposta": {
+        "properties": {
+          "dataset_version": {
+            "type": "string",
+            "title": "Dataset Version"
+          },
+          "anos": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Anos"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/OpcaoFiltro"
+            },
+            "type": "array",
+            "title": "Areas"
+          },
+          "assuntos": {
+            "items": {
+              "$ref": "#/components/schemas/AssuntoFiltroResposta"
+            },
+            "type": "array",
+            "title": "Assuntos"
+          },
+          "aplicacoes": {
+            "items": {
+              "$ref": "#/components/schemas/OpcaoFiltro"
+            },
+            "type": "array",
+            "title": "Aplicacoes"
+          }
+        },
         "type": "object",
         "required": [
           "dataset_version",
@@ -473,56 +598,174 @@
           "assuntos",
           "aplicacoes"
         ],
-        "properties": {
-          "dataset_version": {
-            "type": "string"
-          },
-          "anos": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          },
-          "areas": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OpcaoFiltro"
-            }
-          },
-          "assuntos": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AssuntoFiltro"
-            }
-          },
-          "aplicacoes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OpcaoFiltro"
-            }
-          }
-        }
+        "title": "FiltrosResposta"
       },
-      "AssuntoQuestao": {
+      "GabaritoResposta": {
+        "properties": {
+          "gabarito": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "title": "Gabarito"
+          }
+        },
         "type": "object",
         "required": [
-          "id",
-          "nome",
-          "principal"
+          "gabarito"
         ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "nome": {
-            "type": "string"
-          },
-          "principal": {
-            "type": "boolean"
-          }
-        }
+        "title": "GabaritoResposta"
       },
-      "MidiaQuestao": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ListaQuestoesEntrada": {
+        "properties": {
+          "ano": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Ano"
+          },
+          "area": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Area"
+          },
+          "assunto": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assunto"
+          },
+          "aplicacao": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aplicacao"
+          },
+          "incluir_anuladas": {
+            "type": "boolean",
+            "title": "Incluir Anuladas",
+            "default": false
+          },
+          "ordem": {
+            "type": "string",
+            "enum": [
+              "ano_desc",
+              "ano_asc",
+              "aleatoria"
+            ],
+            "title": "Ordem",
+            "default": "ano_desc"
+          },
+          "semente": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semente"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Page",
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Page Size",
+            "default": 10
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ListaQuestoesEntrada"
+      },
+      "ListaQuestoesResposta": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "total_paginas": {
+            "type": "integer",
+            "title": "Total Paginas"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/QuestaoResposta"
+            },
+            "type": "array",
+            "title": "Itens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "page",
+          "page_size",
+          "total_paginas",
+          "itens"
+        ],
+        "title": "ListaQuestoesResposta"
+      },
+      "MidiaResposta": {
+        "properties": {
+          "posicao": {
+            "type": "string",
+            "title": "Posicao"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "alt": {
+            "type": "string",
+            "title": "Alt"
+          },
+          "largura": {
+            "type": "integer",
+            "title": "Largura"
+          },
+          "altura": {
+            "type": "integer",
+            "title": "Altura"
+          }
+        },
         "type": "object",
         "required": [
           "posicao",
@@ -531,79 +774,128 @@
           "largura",
           "altura"
         ],
+        "title": "MidiaResposta"
+      },
+      "OpcaoFiltro": {
         "properties": {
-          "posicao": {
+          "id": {
             "type": "string",
-            "enum": [
-              "enunciado",
-              "alternativa_a",
-              "alternativa_b",
-              "alternativa_c",
-              "alternativa_d",
-              "alternativa_e"
-            ]
+            "title": "Id"
           },
-          "url": {
+          "nome": {
             "type": "string",
-            "format": "uri",
-            "description": "URL absoluta da mídia."
+            "title": "Nome"
           },
-          "alt": {
-            "type": "string"
-          },
-          "largura": {
-            "type": "integer"
-          },
-          "altura": {
-            "type": "integer"
+          "area_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Id"
           }
-        }
-      },
-      "Alternativa": {
-        "type": "string",
-        "enum": [
-          "A",
-          "B",
-          "C",
-          "D",
-          "E"
-        ]
-      },
-      "Alternativas": {
+        },
         "type": "object",
         "required": [
-          "A",
-          "B",
-          "C",
-          "D",
-          "E"
+          "id",
+          "nome"
         ],
-        "properties": {
-          "A": {
-            "type": "string",
-            "description": "Markdown com LaTeX; pode estar vazio quando a alternativa for uma imagem."
-          },
-          "B": {
-            "type": "string",
-            "description": "Markdown com LaTeX; pode estar vazio quando a alternativa for uma imagem."
-          },
-          "C": {
-            "type": "string",
-            "description": "Markdown com LaTeX; pode estar vazio quando a alternativa for uma imagem."
-          },
-          "D": {
-            "type": "string",
-            "description": "Markdown com LaTeX; pode estar vazio quando a alternativa for uma imagem."
-          },
-          "E": {
-            "type": "string",
-            "description": "Markdown com LaTeX; pode estar vazio quando a alternativa for uma imagem."
-          }
-        }
+        "title": "OpcaoFiltro"
       },
-      "Questao": {
+      "ProntoResposta": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "dataset_version": {
+            "type": "string",
+            "title": "Dataset Version"
+          }
+        },
         "type": "object",
-        "description": "Questão sem gabarito. Tipos e obrigatoriedade deduzidos do contrato humano; confirmar com o backend.",
+        "required": [
+          "status",
+          "dataset_version"
+        ],
+        "title": "ProntoResposta"
+      },
+      "QuestaoResposta": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ano": {
+            "type": "integer",
+            "title": "Ano"
+          },
+          "aplicacao": {
+            "$ref": "#/components/schemas/AplicacaoResposta"
+          },
+          "prova": {
+            "type": "string",
+            "title": "Prova"
+          },
+          "numero_original": {
+            "type": "integer",
+            "title": "Numero Original"
+          },
+          "area": {
+            "$ref": "#/components/schemas/AreaResposta"
+          },
+          "assuntos": {
+            "items": {
+              "$ref": "#/components/schemas/AssuntoResposta"
+            },
+            "type": "array",
+            "title": "Assuntos"
+          },
+          "enunciado": {
+            "type": "string",
+            "title": "Enunciado"
+          },
+          "midias": {
+            "items": {
+              "$ref": "#/components/schemas/MidiaResposta"
+            },
+            "type": "array",
+            "title": "Midias"
+          },
+          "alternativas": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E"
+              ]
+            },
+            "type": "object",
+            "title": "Alternativas"
+          },
+          "fonte_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fonte Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
         "required": [
           "id",
           "ano",
@@ -614,275 +906,185 @@
           "assuntos",
           "enunciado",
           "midias",
-          "alternativas"
+          "alternativas",
+          "fonte_url"
         ],
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "ano": {
-            "type": "integer"
-          },
-          "aplicacao": {
-            "$ref": "#/components/schemas/OpcaoFiltro"
-          },
-          "prova": {
-            "type": "string"
-          },
-          "numero_original": {
-            "type": "integer"
-          },
-          "area": {
-            "$ref": "#/components/schemas/OpcaoFiltro"
-          },
-          "assuntos": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AssuntoQuestao"
-            }
-          },
-          "enunciado": {
-            "type": "string",
-            "description": "Markdown com LaTeX delimitado por $...$ ou $$...$$."
-          },
-          "midias": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MidiaQuestao"
-            }
-          },
-          "alternativas": {
-            "$ref": "#/components/schemas/Alternativas"
-          },
-          "fonte_url": {
-            "type": "string",
-            "format": "uri",
-            "description": "Link da fonte quando disponível; opcional neste rascunho, conforme o PRD. Confirmar na especificação definitiva."
-          }
-        }
+        "title": "QuestaoResposta"
       },
-      "ListaQuestoes": {
-        "type": "object",
-        "required": [
-          "total",
-          "page",
-          "page_size",
-          "total_paginas",
-          "itens"
-        ],
+      "ResponderEntrada": {
         "properties": {
-          "total": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "page": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "page_size": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50
-          },
-          "total_paginas": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "itens": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Questao"
-            }
+          "alternativa": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "title": "Alternativa"
           }
-        }
-      },
-      "PedidoResposta": {
+        },
         "type": "object",
         "required": [
           "alternativa"
         ],
-        "properties": {
-          "alternativa": {
-            "$ref": "#/components/schemas/Alternativa"
-          }
-        }
+        "title": "ResponderEntrada"
       },
-      "ResultadoResposta": {
+      "ResponderResposta": {
+        "properties": {
+          "correta": {
+            "type": "boolean",
+            "title": "Correta"
+          },
+          "gabarito": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "title": "Gabarito"
+          },
+          "resolucao_disponivel": {
+            "type": "boolean",
+            "title": "Resolucao Disponivel",
+            "default": false
+          }
+        },
         "type": "object",
         "required": [
           "correta",
-          "gabarito",
-          "resolucao_disponivel"
-        ],
-        "properties": {
-          "correta": {
-            "type": "boolean"
-          },
-          "gabarito": {
-            "$ref": "#/components/schemas/Alternativa"
-          },
-          "resolucao_disponivel": {
-            "type": "boolean"
-          }
-        }
-      },
-      "Gabarito": {
-        "type": "object",
-        "required": [
           "gabarito"
         ],
-        "properties": {
-          "gabarito": {
-            "$ref": "#/components/schemas/Alternativa"
-          }
-        }
+        "title": "ResponderResposta"
       },
-      "Resolucao": {
-        "type": "object",
-        "required": [
-          "texto_md",
-          "origem",
-          "selo"
-        ],
+      "SaudeResposta": {
         "properties": {
-          "texto_md": {
-            "type": "string"
-          },
-          "origem": {
-            "type": "string"
-          },
-          "selo": {
-            "type": "string"
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
           }
-        }
-      },
-      "ErroApi": {
-        "type": "object",
-        "required": [
-          "erro"
-        ],
-        "properties": {
-          "erro": {
-            "type": "object",
-            "required": [
-              "codigo",
-              "mensagem",
-              "detalhes"
-            ],
-            "properties": {
-              "codigo": {
-                "type": "string"
-              },
-              "mensagem": {
-                "type": "string"
-              },
-              "detalhes": {
-                "description": "Conteúdo não especificado no contrato humano; exemplo fornecido: null."
-              }
-            }
-          }
-        }
-      },
-      "Saude": {
+        },
         "type": "object",
         "required": [
           "status"
         ],
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "ok"
-            ]
-          }
-        }
+        "title": "SaudeResposta"
       },
-      "Prontidao": {
-        "type": "object",
-        "required": [
-          "status",
-          "dataset_version"
-        ],
+      "ValidationError": {
         "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "ok"
-            ]
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
           },
-          "dataset_version": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "responses": {
-      "Erro404": {
-        "description": "Questão não encontrada ou resolução indisponível.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/ErroApi"
-            }
-          }
-        }
-      },
-      "Erro422": {
-        "description": "Parâmetro inválido.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/ErroApi"
-            }
-          }
-        }
-      },
-      "Erro429": {
-        "description": "Limite de requisições excedido.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/ErroApi"
-            }
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
           }
         },
-        "headers": {
-          "Retry-After": {
-            "description": "Tempo de espera em segundos ou data HTTP.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        }
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       },
-      "Erro500": {
-        "description": "Erro interno.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/ErroApi"
-            }
+      "ErroDetalhe": {
+        "properties": {
+          "codigo": {
+            "title": "Codigo",
+            "type": "string"
+          },
+          "mensagem": {
+            "title": "Mensagem",
+            "type": "string"
+          },
+          "detalhes": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Detalhes"
           }
-        }
+        },
+        "required": [
+          "codigo",
+          "mensagem"
+        ],
+        "title": "ErroDetalhe",
+        "type": "object"
       },
-      "Erro503": {
-        "description": "Serviço indisponível.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/ErroApi"
-            }
+      "ErroResposta": {
+        "$defs": {
+          "ErroDetalhe": {
+            "properties": {
+              "codigo": {
+                "title": "Codigo",
+                "type": "string"
+              },
+              "mensagem": {
+                "title": "Mensagem",
+                "type": "string"
+              },
+              "detalhes": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Detalhes"
+              }
+            },
+            "required": [
+              "codigo",
+              "mensagem"
+            ],
+            "title": "ErroDetalhe",
+            "type": "object"
           }
-        }
+        },
+        "properties": {
+          "erro": {
+            "$ref": "#/components/schemas/ErroDetalhe"
+          }
+        },
+        "required": [
+          "erro"
+        ],
+        "title": "ErroResposta",
+        "type": "object"
       }
     }
-  },
-  "x-pendencias": [
-    "Confirmar tipos e campos obrigatórios com o OpenAPI gerado pelo backend.",
-    "Confirmar omissão versus null para fonte_url; este rascunho permite omissão, mas não null.",
-    "Definir identificação e gabarito/resposta de questões anuladas; não foi inventado campo anulada.",
-    "Confirmar total_paginas quando a lista estiver vazia.",
-    "Definir o formato de erro.detalhes além do exemplo null.",
-    "Conferir quais erros se aplicam a cada operação; o rascunho usa as respostas gerais do contrato nas rotas de questões e metadados."
-  ]
+  }
 }

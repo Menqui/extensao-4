@@ -19,6 +19,18 @@ function questaoNaoEncontrada() {
     { status: 404 },
   );
 }
+function resolucaoIndisponivel() {
+  return HttpResponse.json(
+    {
+      erro: {
+        codigo: "RESOLUCAO_INDISPONIVEL",
+        mensagem: "A resolução comentada ainda não está disponível.",
+        detalhes: null,
+      },
+    },
+    { status: 404 },
+  );
+}
 
 function respostaInvalida() {
   return HttpResponse.json(
@@ -47,6 +59,21 @@ export const handlersRespostas = [
 
     return HttpResponse.json(questao);
   }),
+  http.get(
+  `${baseApi}/questoes/:id/resolucao`,
+  ({ params }) => {
+    const id = Number(params.id);
+    const questaoExiste = questoesMock.some(
+      (item) => item.id === id,
+    );
+
+    if (!questaoExiste) {
+      return questaoNaoEncontrada();
+    }
+
+    return resolucaoIndisponivel();
+  },
+),
 
   http.get(
     `${baseApi}/questoes/:id/gabarito`,
