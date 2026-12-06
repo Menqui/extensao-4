@@ -336,7 +336,40 @@ $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";
 cloudflared --version
 ```
 
-## 13. Roteiro de teste no celular
+## 13. Testes automatizados do frontend
+
+Na pasta `Frontend`, execute toda a suíte de testes:
+
+```powershell
+npm test
+```
+
+Para iniciar os testes em modo observador durante o desenvolvimento:
+
+```powershell
+npm run test:watch
+```
+
+Os testes automatizados cobrem, entre outros comportamentos:
+
+- filtros, parâmetros da URL e navegação entre páginas;
+- seleção de alternativas e respostas certas ou erradas;
+- consulta do gabarito sem alterar a seleção;
+- carregamento, ocultação e repetição da resolução comentada;
+- respostas 404, 422, 429 e 503 da API;
+- tratamento de listas vazias e estados de recuperação;
+- imagens, fórmulas MathML e verificações de acessibilidade.
+
+Antes de publicar uma alteração, execute também:
+
+```powershell
+npm run verificar:tipos
+npm run build
+```
+
+O build realiza a verificação de tipos do TypeScript e gera o PWA em `Frontend/dist`.
+
+## 14. Roteiro de teste no celular
 
 - Abrir o app pelo ícone instalado.
 - Selecionar e limpar filtros.
