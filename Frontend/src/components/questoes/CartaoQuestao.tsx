@@ -15,7 +15,9 @@ import FormLabel from "@mui/material/FormLabel";
 import Link from "@mui/material/Link";
 import RadioGroup from "@mui/material/RadioGroup";
 import Typography from "@mui/material/Typography";
-
+import Button from "@mui/material/Button";
+import { useQuery } from "@tanstack/react-query";
+import { obterResolucao } from "../../api/questoes";
 import { ErroRequisicao } from "../../api/erros";
 
 import type {
@@ -55,6 +57,22 @@ export default function CartaoQuestao({
 
   const resposta = useRespostaQuestao(questao.id);
   const consultaGabarito = useGabarito(questao.id);
+
+  const [resolucaoAberta, setResolucaoAberta] = useState(false);
+
+  const consultaResolucao = useQuery({
+    queryKey: ["questoes", questao.id, "resolucao"],
+    queryFn: ({ signal }) =>
+      obterResolucao(questao.id, signal),
+    enabled: resolucaoAberta,
+    retry: false,
+  });
+
+  const resolucaoIndisponivel =
+    consultaResolucao.error instanceof ErroRequisicao &&
+    consultaResolucao.error.status === 404 &&
+    consultaResolucao.error.codigo ===
+    "RESOLUCAO_INDISPONIVEL";
 
   const gabarito =
     resposta.data?.gabarito ??
@@ -284,7 +302,73 @@ export default function CartaoQuestao({
           resposta={resposta.data}
           gabarito={gabarito}
         />
+        <Box sx={{ mt: 3 }}>
+          <Button
+            variant="outlined"
+            aria-expanded={resolucaoAberta}
+            aria-controls={`resolucao-questao-${questao.id}`}
+            onClick={() => {
+              setResolucaoAberta((aberta) => !aberta);
+            }}
+          >
+            {resolucaoAberta
+              ? "Ocultar resolução comentada"
+              : "Ver resolução comentada"}
+          </Button>
 
+          {resolucaoAberta && (
+            <Box
+              id={`resolucao-questao-${questao.id}`}
+              sx={{ mt: 2 }}
+            >
+              {consultaResolucao.isPending && (
+                <Alert severity="info" role="status">
+                  Carregando resolução comentada…
+                </Alert>
+              )}
+
+              {consultaResolucao.isError &&
+                (resolucaoIndisponivel ? (
+                  <Alert severity="info">
+                    A resolução comentada ainda não está disponível
+                    para esta questão.
+                  </Alert>
+                ) : (
+                  <Alert
+                    severity="error"
+                    action={
+                      <Button
+                        color="inherit"
+                        size="small"
+                        onClick={() => {
+                          void consultaResolucao.refetch();
+                        }}
+                      >
+                        Tentar novamente
+                      </Button>
+                    }
+                  >
+                    Não foi possível carregar a resolução comentada.
+                  </Alert>
+                ))}
+
+              {consultaResolucao.isSuccess && (
+                <>
+                  <ConteudoMarkdown
+                    texto={consultaResolucao.data.texto_md}
+                  />
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ mt: 2 }}
+                  >
+                    {consultaResolucao.data.selo}
+                  </Typography>
+                </>
+              )}
+            </Box>
+          )}
+        </Box>
         <AvisoOffline visivel={!online} />
 
         {erro && (

@@ -10,36 +10,44 @@ import type {
   ResultadoResposta,
 } from "./tipos";
 
+
+export interface ResolucaoQuestao {
+  texto_md: string;
+  origem: string;
+  selo: string;
+}
+
+export function obterResolucao(
+  id: number,
+  sinal?: AbortSignal,
+): Promise<ResolucaoQuestao> {
+  return requisicao<ResolucaoQuestao>(
+    `/questoes/${id}/resolucao`,
+    { signal: sinal },
+  );
+}
+
 export function listarQuestoes(
   parametros: ParametrosListaQuestoes = {},
   sinal?: AbortSignal,
 ): Promise<ListaQuestoes> {
-  const busca = new URLSearchParams();
-
-  for (const [nome, valor] of Object.entries(parametros)) {
-    if (valor === undefined || valor === null) {
-      continue;
-    }
-
-    if (Array.isArray(valor)) {
-      for (const item of valor) {
-        busca.append(nome, String(item));
-      }
-    } else {
-      busca.set(nome, String(valor));
-    }
-  }
-
-  const consulta = busca.toString();
-
-  const caminho = consulta
-    ? `/questoes?${consulta}`
-    : "/questoes";
-
-  return requisicao<ListaQuestoes>(
-    caminho,
-    { signal: sinal },
+  const corpo = Object.fromEntries(
+    Object.entries(parametros).filter(
+      ([, valor]) =>
+        valor !== undefined &&
+        valor !== null &&
+        (!Array.isArray(valor) || valor.length > 0),
+    ),
   );
+
+  return requisicao<ListaQuestoes>("/questoes", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(corpo),
+    signal: sinal,
+  });
 }
 
 export function obterQuestao(
