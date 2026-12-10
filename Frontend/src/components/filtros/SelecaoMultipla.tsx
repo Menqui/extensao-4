@@ -31,6 +31,7 @@ export default function SelecaoMultipla({
     <Autocomplete<OpcaoSelecao, true, false, false>
       multiple
       fullWidth
+      
       disablePortal
       disableCloseOnSelect
       filterSelectedOptions
@@ -64,23 +65,48 @@ export default function SelecaoMultipla({
           }
         />
       )}
-      sx={{
-        "& .MuiAutocomplete-tag": {
-          minHeight: 44,
-        },
+     sx={{
+  width: "100%",
+  minWidth: 0,
 
-        "& .MuiChip-deleteIcon": {
-          width: 44,
-          height: 44,
-          p: 1,
-          m: 0,
-        },
+  "& .MuiAutocomplete-inputRoot": {
+    minWidth: 0,
+    flexWrap: "wrap",
+    pr: "48px !important",
+  },
 
-        "& .MuiAutocomplete-popupIndicator, & .MuiAutocomplete-clearIndicator": {
-          width: 44,
-          height: 44,
-        },
-      }}
+  "& .MuiAutocomplete-tag": {
+    maxWidth: "calc(100% - 48px)",
+    minWidth: 0,
+    minHeight: 36,
+  },
+
+  "& .MuiChip-label": {
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+  },
+
+  "& .MuiChip-deleteIcon": {
+    width: 28,
+    height: 28,
+    p: 0,
+    m: "0 4px 0 0",
+    flexShrink: 0,
+  },
+
+  "& .MuiAutocomplete-endAdornment": {
+    right: 4,
+    display: "flex",
+    alignItems: "center",
+  },
+
+  "& .MuiAutocomplete-popupIndicator": {
+    width: 40,
+    height: 40,
+    flexShrink: 0,
+  },
+}}
     />
   );
 }

@@ -100,5 +100,6 @@ export default defineConfig({
 
   preview: {
     proxy,
+    allowedHosts: ['drill-binding-fifth-holder.trycloudflare.com', 'apps-creating-provisions-streams.trycloudflare.com'],
   },
 });
